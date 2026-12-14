@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Меню
+{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h1>Меню</h1> </div>
+
+<div class="menu">
+    <a href="{{ url_for('budget.budget_table') }}" class="btn btn-primary"> Бюджет </a>
+
+    <a href="{{ url_for('raw.raw_table') }}" class="btn btn-primary"> Сырьё </a>
+
+    <a href="{{ url_for('buy.buy_table') }}" class="btn btn-primary"> Покупка сырья </a>
+
+    <a href="{{ url_for('product.product_table') }}" class="btn btn-primary"> Продукция </a>
+
+    <a href="{{ url_for('make.make_table') }}" class="btn btn-primary"> Производство продукции </a>
+
+    <a href="{{ url_for('ingredient.ingredient_table') }}" class="btn btn-primary"> Рецепты </a>
+
+    <a href="{{ url_for('sell.sell_table') }}" class="btn btn-primary"> Продажа продукции </a>
+
+    <a href="{{ url_for('position.position_table') }}" class="btn btn-primary"> Должности </a>
+
+    <a href="{{ url_for('worker.worker_table') }}" class="btn btn-primary"> Сотрудники </a>
+
+    <a href="{{ url_for('salary.salary_table') }}" class="btn btn-primary"> Зарплата сотрудникам </a>
+
+    <a href="{{ url_for('credit.credit_table') }}" class="btn btn-primary"> Кредит </a>
+
+    <a href="{{ url_for('report.report_table') }}" class="btn btn-primary"> Отчёты </a>
+
+    <div class="hid">
+    <a href="{{ url_for('index') }}" class="btn btn-primary"> Отчёты ( ____ в процессе ____ ) </a>
+    </div>
+
+</div>
+
+{% endblock %}

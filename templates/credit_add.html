@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Новый кредит{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Новый кредит</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('credit.credit_table') }}"><button>← Вернуться</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<form method="post" action="/credit_add">
+    <label>Название:</label>
+    <input type="text" name="name" required>
+    <br><br>
+
+    <label>Сумма:</label>
+    <input type="number" name="sum" id="sum" min="0.001" step="0.001" required>
+    <br><br>
+
+    <label>Процентная ставка (%):</label>
+    <input type="number" name="interestRate" id="interestRate" min="0" step="0.01" required>
+    <br><br>
+
+    <label>Длительность (мес.):</label>
+    <input type="number" name="durationMonth" id="durationMonth" min="1" step="1" required="true">
+    <br><br>
+
+    <label>Всего:</label>
+    <input type="number" name="total" id="total" readonly>
+    <br><br>
+
+    <label>Месячный платеж:</label>
+    <input type="number" name="payPerMonth" id="payPerMonth" readonly>
+    <br><br>
+
+    <button type="submit">Взять кредит</button>
+</form>
+
+<script>
+    const sumInput = document.querySelector('input[name="sum"]');
+    const interestRateInput = document.querySelector('input[name="interestRate"]');
+    const durationMonthInput = document.querySelector('input[name="durationMonth"]');
+    const totalOutput = document.getElementById("total");
+    const payPerMonthOutput = document.getElementById("payPerMonth");
+
+    function updateAll() {
+        const sum = parseFloat(sumInput.value) || 0;
+        const interestRate = parseFloat(interestRateInput.value) || 0;
+        const durationMonth = parseInt(durationMonthInput.value) || 0;
+
+        // всего
+        const total = sum * (1 + interestRate / 100 / 12 * durationMonth);
+        totalOutput.value = total.toFixed(4);
+
+
+        // месячный платеж
+        const payPerMonth = total / durationMonth;
+        payPerMonthOutput.value = payPerMonth.toFixed(4);
+
+    }
+
+    sumInput.addEventListener('input', updateAll);
+    interestRateInput.addEventListener('input', updateAll);
+    durationMonthInput.addEventListener('input', updateAll);
+
+</script>
+
+{% endblock %}

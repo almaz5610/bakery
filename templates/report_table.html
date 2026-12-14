@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block title %}Отчёт{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Отчёт</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('index') }}"><button>← Вернуться</button></a>
+    </div>
+    <a href="{{ url_for('report.report_pdf', process=selected_process, worker_id=selected_worker, date1=selected_date1, date2=selected_date2) }}">
+        <button>Скачать PDF</button>
+    </a>
+</div>
+
+<div class="subcontent">
+    <form method="get" id="reportForm">
+
+        <label> Процесс: </label>
+        <select name="process" id="processSelect">
+            <option value="BuyRaw" {% if selected_process == 'BuyRaw' %}selected{% endif %}>Покупка сырья</option>
+            <option value="MakeProduct" {% if selected_process == 'MakeProduct' %}selected{% endif %}>Производство продукции</option>
+            <option value="SellProduct" {% if selected_process == 'SellProduct' %}selected{% endif %}>Продажа продукции</option>
+        </select>
+        <br><br>
+
+        <label> Сотрудник: </label>
+        <select name="worker_id" id="workerSelect">
+            <option value="">Все</option>
+            {% for w in workers %}
+                <option value="{{ w.ID }}"
+                    {% if selected_worker and selected_worker == w.ID|string %}selected{% endif %}>
+                    {{ w.FullName }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label> Дата начала: </label>
+        <input type="date" id="date1" name="date1" value="{{ selected_date1 or '' }}" required min="2025-01-01" max="{{ current_date }}">
+        <br><br>
+
+        <label> Дата конца: </label>
+        <input type="date" id="date2" name="date2" value="{{ selected_date2 or '' }}" required min="2025-01-01" max="{{ current_date }}">
+        <br><br>
+
+        <button type="submit">Сформировать отчёт</button>
+
+    </form>
+
+    <br>
+
+<!--    111111111111111111111111111111111111111111111111111 -->
+    {% if selected_process == "BuyRaw" %}
+        <table border="2" cellpadding="10" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Сырьё</th>
+                    <th>Единица измерения</th>
+                    <th>Количество</th>
+                    <th>Цена за единицу</th>
+                    <th>Сумма</th>
+                    <th>Дата</th>
+                    <th>Сотрудник</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.MaterialName }}</td>
+                    <td>{{ row.UnitName }}</td>
+                    <td>{{ row.Quantity }}</td>
+                    <td>{{ row.Price }}</td>
+                    <td>{{ row.Sum }}</td>
+                    <td>{{ row.Date.strftime('%d.%m.%Y') if row.Date else '-' }}</td>
+                    <td>{{ row.WorkerName }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+
+        <table border="2" cellpadding="10" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Сырьё</th>
+                    <th>Единица измерения</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows2 %}
+                <tr>
+                    <td>{{ row.MaterialName }}</td>
+                    <td>{{ row.UnitName }}</td>
+                    <td>{{ row.Quantity }}</td>
+                    <td>{{ row.Sum }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% endif %}
+
+<!--    22222222222222222222222222222222222222222 -->
+    {% if selected_process == "MakeProduct" %}
+        <table border="2" cellpadding="10" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Продукт</th>
+                    <th>Количество</th>
+                    <th>Дата</th>
+                    <th>Сотрудник</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.ProductName }}</td>
+                    <td>{{ row.Quantity }}</td>
+                    <td>{{ row.Date.strftime('%d.%m.%Y') if row.Date else '-' }}</td>
+                    <td>{{ row.WorkerName }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+
+        <table border="2" cellpadding="10" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Продукт</th>
+                    <th>Количество</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows2 %}
+                <tr>
+                    <td>{{ row.ProductName }}</td>
+                    <td>{{ row.Quantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% endif %}
+
+<!--    33333333333333333333333333333333333333333 -->
+    {% if selected_process == "SellProduct" %}
+        <table border="2" cellpadding="10" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Продукт</th>
+                    <th>Количество</th>
+                    <th>Себестоимость за 1 ед.</th>
+                    <th>Цена за 1 ед.</th>
+                    <th>Процент</th>
+                    <th>Сумма</th>
+                    <th>Дата</th>
+                    <th>Сотрудник</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.ProductName }}</td>
+                    <td>{{ row.Quantity }}</td>
+                    <td>{{ row.SelfCost }}</td>
+                    <td>{{ row.Price }}</td>
+                    <td>{{ row.Percent }}</td>
+                    <td>{{ row.Sum }}</td>
+                    <td>{{ row.Date.strftime('%d.%m.%Y') if row.Date else '-' }}</td>
+                    <td>{{ row.WorkerName }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+
+        <table border="2" cellpadding="10" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Продукт</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows2 %}
+                <tr>
+                    <td>{{ row.ProductName }}</td>
+                    <td>{{ row.Quantity }}</td>
+                    <td>{{ row.Sum }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+    const startInput = document.getElementById('date1');
+    const endInput = document.getElementById('date2');
+
+    startInput.addEventListener('change', () => {
+        if (endInput.value && startInput.value > endInput.value) {
+            alert("Дата начала не может быть позже даты окончания!");
+            startInput.value = '';
+        }
+    });
+
+    endInput.addEventListener('change', () => {
+        if (startInput.value && endInput.value < startInput.value) {
+            alert("Дата окончания не может быть раньше даты начала!");
+            endInput.value = '';
+        }
+    });
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}График кредита{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>График кредита</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('credit.credit_table') }}"><button>← Вернуться</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<table border="2" cellpadding="10" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Кредит</th>
+            <th>Платёж</th>
+            <th>Номер месяца</th>
+            <th>Начало</th>
+            <th>Конец</th>
+            <th>Дата оплаты</th>
+            <th>Статус</th>
+            <th>Оплата</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.CreditName }}</td>
+            <td>{{ row.Pay }}</td>
+            <td>{{ row.MonthNumber }}</td>
+            <td>{{ row.Date1.strftime('%d.%m.%Y') if row.Date1 else '-' }}</td>
+            <td>{{ row.Date2.strftime('%d.%m.%Y') if row.Date2 else '-' }}</td>
+            <td>{{ row.Date3.strftime('%d.%m.%Y') if row.Date3 else '-' }}</td>
+            <td>{{ row.Status }}</td>
+            <!--  кнопка оплаты  -->
+            <td>
+                {% if row.Status == 'Неоплачен' %}
+                    <form method="post" action="/credit_schedule_pay">
+                        <input type="hidden" name="credit_id" value="{{ row.Credit }}">
+                        <input type="hidden" name="credit_schedule_id" value="{{ row.ID }}">
+                        <button type="submit">Оплатить</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Кредит{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Кредит</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('index') }}"><button>← Вернуться</button></a>
+    </div>
+    <div class="button_add">
+        <a href="{{ url_for('credit.credit_add') }}"><button>Добавить запись</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<table border="2" cellpadding="10" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Сумма</th>
+            <th>Процентная ставка</th>
+            <th>Длительность (мес.)</th>
+            <th>Всего</th>
+            <th>Месячный платеж</th>
+            <th>Остаток</th>
+            <th>Начало</th>
+            <th>Конец</th>
+            <th>Статус</th>
+            <th>График</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.Name }}</td>
+            <td>{{ row.Sum }}</td>
+            <td>{{ row.InterestRate }}</td>
+            <td>{{ row.DurationMonth }}</td>
+            <td>{{ row.Total }}</td>
+            <td>{{ row.PayPerMonth }}</td>
+            <td>{{ row.Remained }}</td>
+            <td>{{ row.Date1.strftime('%d.%m.%Y') if row.Date1 else '-' }}</td>
+            <td>{{ row.Date2.strftime('%d.%m.%Y') if row.Date2 else '-' }}</td>
+            <td>{{ row.Status }}</td>
+            <!--  кнопка график  -->
+            <td>
+                <a href="{{ url_for('credit.credit_schedule_table', credit_id=row.ID) }}"><button>График</button></a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

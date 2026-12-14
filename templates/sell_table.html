@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Продажа продукции{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Продажа продукции</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('index') }}"><button>← Вернуться</button></a>
+    </div>
+    <div class="button_add">
+        <a href="{{ url_for('sell.sell_add') }}"><button>Добавить запись</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<table border="2" cellpadding="10" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Продукт</th>
+            <th>Количество</th>
+            <th>Себестоимость за 1 ед.</th>
+            <th>Цена за 1 ед.</th>
+            <th>Процент</th>
+            <th>Сумма</th>
+            <th>Дата</th>
+            <th>Сотрудник</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.ProductName }}</td>
+            <td>{{ row.Quantity }}</td>
+            <td>{{ row.SelfCost }}</td>
+            <td>{{ row.Price }}</td>
+            <td>{{ row.Percent }}</td>
+            <td>{{ row.Sum }}</td>
+            <td>{{ row.Date.strftime('%d.%m.%Y') if row.Date else '-' }}</td>
+            <td>{{ row.WorkerName }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

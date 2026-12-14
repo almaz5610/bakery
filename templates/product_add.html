@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Новая продукция{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Новая продукция</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('product.product_table') }}"><button>← Вернуться</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<form method="post" action="/product_add">
+    <label>Продукция:</label>
+        <input type="text" name="material_id" required>
+    <br><br>
+
+    <label>Единица измерения:</label>
+    <select name="unit_id">
+        {% for u in units %}
+            <option value="{{ u.ID }}">{{ u.Name }}</option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    <button type="submit">Добавить</button>
+</form>
+
+{% endblock %}

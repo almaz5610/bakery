@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Сотрудники{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Сотрудники</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('index') }}"><button>← Вернуться</button></a>
+    </div>
+    <div class="button_add">
+        <a href="{{ url_for('worker.worker_add') }}"><button>Добавить запись</button></a>
+    </div>
+</div>
+
+<table border="2" cellpadding="10" cellspacing="0">
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Должность</th>
+            <th>Зарплата</th>
+            <th>Адрес</th>
+            <th>Телефон</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.FullName }}</td>
+            <td>{{ row.Position }}</td>
+            <td>{{ row.Salary }}</td>
+            <td>{{ row.Address }}</td>
+            <td>{{ row.Phone }}</td>
+            <td>
+                <a href="{{ url_for('worker.worker_edit', worker_id=row.ID) }}"><button>Изменить</button></a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

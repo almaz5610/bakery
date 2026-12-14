@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Зарплата{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Зарплата</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('index') }}"><button>← Вернуться</button></a>
+    </div>
+    <div class="button_add">
+        <a href="{{ url_for('salary.salary_add') }}"><button>Выдача зарплаты</button></a>
+    </div>
+</div>
+
+<table border="2" cellpadding="10" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Сотрудник</th>
+            <th>Зарплата</th>
+            <th>Премия</th>
+            <th>Премия?</th>
+            <th>Дата выдачи</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.Worker }}</td>
+            <td>{{ row.Salary }}</td>
+            <td>{{ row.Bonus }}</td>
+            <td>{{ '+' if row.IsBonus == True else '-' }}</td>
+            <td>{{ row.Date.strftime('%d.%m.%Y') if row.Date else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

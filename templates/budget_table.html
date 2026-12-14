@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Бюджет{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Бюджет</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('index') }}"><button>← Вернуться</button></a>
+    </div>
+</div>
+
+<table border="2" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+<!--            <th>ID</th>-->
+            <th>Бюджет</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+<!--            <td>{{ row.ID }}</td>-->
+            <td>
+                {{ "{:,.4f}".format(row.Budget).replace(",", "X").replace(" ", ",").replace("X", " ") }}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

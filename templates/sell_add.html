@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Новая продажа продукции{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Новая продажа продукции</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('sell.sell_table') }}"><button>← Вернуться</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<form method="post" action="/sell_add">
+    <label>Продукция:</label>
+    <select name="product_id" id="product">
+        {% for p in products %}
+            <option value="{{ p.ID }}" data-price="{{ p.Price }}">
+                {{ p.Name }}
+            </option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    <label>Количество:</label>
+    <input type="number" name="quantity" min="0.001" step="0.001" required>
+    <br><br>
+
+    <label>Себестоимость за 1 ед.:</label>
+    <input type="number" id="selfcost" readonly>
+    <br><br>
+
+    <label>Цена за 1 ед.:</label>
+    <input type="number" id="price" readonly>
+    <br><br>
+
+    <label>Процент:</label>
+    <input type="number" name="percent" min="0.01" step="0.01" required>
+    <br><br>
+
+    <label>Сумма:</label>
+    <input type="number" id="sum" readonly>
+    <br><br>
+
+    <label>Сотрудник:</label>
+    <select name="worker_id" required>
+        {% for w in workers %}
+            <option value="{{ w.ID }}">{{ w.FullName }}</option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    <button type="submit">Продать</button>
+</form>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const productSelect = document.getElementById("product");
+        const selfcostInput = document.getElementById("selfcost");
+        const quantityInput = document.querySelector('input[name="quantity"]');
+        const percentInput = document.querySelector('input[name="percent"]');
+        const priceInput = document.getElementById("price");
+        const sumInput = document.getElementById("sum");
+
+        function updateAll() {
+            const option = productSelect.options[productSelect.selectedIndex];
+            const selfcost = parseFloat(option.dataset.price) || 0;
+            const qty = parseFloat(quantityInput.value) || 0;
+            const percent = parseFloat(percentInput.value) || 0;
+
+            // себестоимость из таблицы products
+            selfcostInput.value = selfcost.toFixed(4);
+
+            // цена продажи
+            const price = selfcost * (1 + percent / 100);
+            priceInput.value = price.toFixed(4);
+
+            // итоговая сумма
+            const sum = qty * price;
+            sumInput.value = sum.toFixed(4);
+        }
+
+        productSelect.addEventListener("change", updateAll);
+        quantityInput.addEventListener("input", updateAll);
+        percentInput.addEventListener("input", updateAll);
+
+        updateAll();
+    });
+</script>
+
+{% endblock %}

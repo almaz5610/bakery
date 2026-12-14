@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Новая покупка сырья{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Новая покупка сырья</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('buy.buy_table') }}"><button>← Вернуться</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<form method="post" action="/buy_add">
+    <label>Сырьё:</label>
+    <select name="material_id">
+        {% for m in materials %}
+            <option value="{{ m.ID }}" data-unit="{{ m.UnitOfMeasurement }}">
+                {{ m.Name }}
+            </option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    <label>Единица измерения:</label>
+    <select id="unit_select" disabled>
+        {% for u in units %}
+            <option value="{{ u.ID }}">{{ u.Name }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- скрытое поле для отправки на сервер -->
+    <input type="hidden" name="unit_id" id="unit_hidden">
+    <br><br>
+
+    <label>Количество:</label>
+    <input type="number" name="quantity" min="0.001" step="0.001" required>
+    <br><br>
+
+    <label>Цена за единицу:</label>
+    <input type="number" name="price" min="0.001" step="0.001" required>
+    <br><br>
+
+    <label>Сумма:</label>
+    <input type="number" id="sum" readonly>
+    <br><br>
+
+    <label>Сотрудник:</label>
+    <select name="worker_id" required>
+        {% for w in workers %}
+            <option value="{{ w.ID }}">{{ w.FullName }}</option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    <button type="submit">Купить</button>
+</form>
+
+<script>
+    // единица измерения
+    document.addEventListener("DOMContentLoaded", function () {
+        const materialSelect = document.querySelector('[name="material_id"]');
+        const unitSelect = document.getElementById("unit_select");
+        const unitHidden = document.getElementById("unit_hidden");
+
+        function updateUnit() {
+            const selectedOption = materialSelect.options[materialSelect.selectedIndex];
+            const unitId = selectedOption.dataset.unit;
+
+            // отображаем в disabled select
+            unitSelect.value = unitId;
+
+            // передаем серверу через hidden input
+            unitHidden.value = unitId;
+        }
+
+        // при изменении сырья
+        materialSelect.addEventListener("change", updateUnit);
+
+        // сразу при загрузке страницы
+        updateUnit();
+    });
+
+
+    // сумма
+    const quantityInput = document.querySelector('input[name="quantity"]');
+    const priceInput = document.querySelector('input[name="price"]');
+    const totalSumInput = document.getElementById('sum');
+
+    function updateSum() {
+        const qty = parseFloat(quantityInput.value) || 0;
+        const price = parseFloat(priceInput.value) || 0;
+        totalSumInput.value = (qty * price).toFixed(4);
+    }
+
+    quantityInput.addEventListener('input', updateSum);
+    priceInput.addEventListener('input', updateSum);
+</script>
+{% endblock %}

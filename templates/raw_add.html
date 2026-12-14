@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Добавление сырья{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Добавить сырьё</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('raw.raw_table') }}"><button>← Вернуться</button></a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<form method="post" action="/raw_add">
+    <label>Сырьё:</label>
+        <input type="text" name="material_id" required>
+    <br><br>
+
+    <label>Единица измерения:</label>
+    <select name="unit_id">
+        {% for u in units %}
+            <option value="{{ u.ID }}">{{ u.Name }}</option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    <button type="submit">Добавить</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Выдача зарплаты{% endblock %}
+
+{% block content %}
+<div class="first_text">
+    <h2>Выдача зарплаты</h2>
+</div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('salary.salary_table') }}">
+            <button>← Вернуться</button>
+        </a>
+    </div>
+</div>
+
+{% if error_message %}
+    <div style="color: red; font-weight: bold; margin-bottom: 10px;">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<form method="POST">
+
+    <!-- Дата -->
+    <label>Дата:</label>
+    <input type="date" name="date" required>
+    <br><br>
+
+    <!-- Кнопка выбрать всех -->
+    <button type="button" onclick="toggleAllSalary()">Все зарплаты</button>
+
+    &nbsp;&nbsp;&nbsp;
+
+    <!-- Кнопка выбрать всех -->
+    <button type="button" onclick="toggleAllBonus()">Все премии</button>
+
+    <br><br>
+
+    <table border="2" cellpadding="10" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Сотрудник</th>
+                <th>Зарплата</th>
+                <th>Выдать ЗП?</th>
+                <th>Премия</th>
+                <th>Выдать премию?</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.Worker }}</td>
+                <td>{{ row.Salary }}</td>
+
+                <td>
+                    <input type="checkbox"
+                           class="worker-checkbox"
+                           data-index="{{ loop.index0 }}"
+                           value="{{ row.ID }}">
+                </td>
+
+                <td class="bonus-value" data-id="{{ row.ID }}">0</td>
+
+                <td>
+                    <input type="checkbox"
+                           class="bonus-checkbox"
+                           data-index="{{ loop.index0 }}"
+                           disabled>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <input type="hidden" name="workers_data" id="workersData">
+    </table>
+
+    <br>
+    <button type="submit">Выдать зарплату</button>
+
+</form>
+
+<!-- JS для "выбрать всех" -->
+<script>
+function toggleAllSalary() {
+    let checkboxes = document.querySelectorAll('.worker-checkbox');
+    let allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+    checkboxes.forEach(cb => {
+        cb.checked = !allChecked;
+        cb.dispatchEvent(new Event('change'));
+    });
+}
+
+function toggleAllBonus() {
+    let checkboxes = document.querySelectorAll('.bonus-checkbox');
+    let allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+    checkboxes.forEach(cb => {
+        if (!cb.disabled) { // чтобы не трогать отключенные
+            cb.checked = !allChecked;
+            cb.dispatchEvent(new Event('change')); // ВАЖНО
+        }
+    });
+}
+
+    const workerCheckboxes = document.querySelectorAll('.worker-checkbox');
+    const bonusCheckboxes = document.querySelectorAll('.bonus-checkbox');
+
+    function updateWorkersData() {
+        const data = [];
+
+        workerCheckboxes.forEach((workerCheckbox, idx) => {
+            if (workerCheckbox.checked) {
+                const workerId = workerCheckbox.value;
+                const bonusChecked = bonusCheckboxes[idx].checked;
+                data.push(`${workerId}.${bonusChecked ? '1' : '0'}`);
+            }
+        });
+
+        document.getElementById('workersData').value = data.join(',');
+        console.log('Workers data:', data.join(','));
+    }
+
+    // Обработчики
+    workerCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            const idx = this.dataset.index;
+
+            bonusCheckboxes[idx].disabled = !this.checked;
+
+            if (!this.checked) {
+                bonusCheckboxes[idx].checked = false;
+            }
+
+            updateWorkersData();
+        });
+    });
+
+    bonusCheckboxes.forEach(cb => {
+        cb.addEventListener('change', updateWorkersData);
+    });
+
+    // Инициализация
+    updateWorkersData();
+
+
+// Премия -------------------------------------------------------------------------
+const dateInput = document.querySelector('input[name="date"]');
+const bonusCells = document.querySelectorAll('.bonus-value');
+
+dateInput.addEventListener('change', function() {
+    const selectedDate = this.value;
+
+    if (!selectedDate) return;
+
+    fetch("/get_bonus_data", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ date: selectedDate })
+    })
+    .then(response => response.json())
+    .then(data => {
+        data.data.forEach(item => {
+            const cell = document.querySelector(`.bonus-value[data-id='${item.id}']`);
+            if (cell) {
+                cell.textContent = item.bonus;
+            }
+        });
+    })
+    .catch(err => console.error("Ошибка:", err));
+});
+
+</script>
+
+{% endblock %}

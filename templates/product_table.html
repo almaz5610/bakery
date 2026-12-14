@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Продукция{% endblock %}
+
+{% block content %}
+<div class="first_text"> <h2>Продукция</h2> </div>
+
+<div class="buttons">
+    <div class="button_back">
+        <a href="{{ url_for('index') }}"><button>← Вернуться</button></a>
+    </div>
+    <div class="button_add">
+        <a href="{{ url_for('product.product_add') }}"><button>Добавить запись</button></a>
+    </div>
+</div>
+
+<table border="2" cellpadding="10" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Единица измерения</th>
+            <th>Количество</th>
+            <th>Цена за 1 ед.</th>
+            <th>Сумма</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.Name }}</td>
+            <td>{{ row.UnitName }}</td>
+            <td>{{ row.Quantity }}</td>
+            <td>{{ row.Price }}</td>
+            <td>{{ row.Sum }}</td>
+            <td>
+                <a href="{{ url_for('product.product_edit', product_id=row.ID) }}"><button>Изменить</button></a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
