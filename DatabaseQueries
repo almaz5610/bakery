@@ -1,0 +1,1356 @@
+USE [master]
+GO
+
+/****** Object:  Database [Bakery]    Script Date: 14.12.2026 17:21:41 ******/
+CREATE DATABASE [Bakery]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'Accounting', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\Bakery.mdf' , SIZE = 73728KB , MAXSIZE = UNLIMITED, FILEGROWTH = 65536KB )
+ LOG ON 
+( NAME = N'Accounting_log', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\Bakery_log.ldf' , SIZE = 139264KB , MAXSIZE = 2048GB , FILEGROWTH = 65536KB )
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT, LEDGER = OFF
+GO
+
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [Bakery].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+
+ALTER DATABASE [Bakery] SET ANSI_NULL_DEFAULT OFF 
+GO
+
+ALTER DATABASE [Bakery] SET ANSI_NULLS OFF 
+GO
+
+ALTER DATABASE [Bakery] SET ANSI_PADDING OFF 
+GO
+
+ALTER DATABASE [Bakery] SET ANSI_WARNINGS OFF 
+GO
+
+ALTER DATABASE [Bakery] SET ARITHABORT OFF 
+GO
+
+ALTER DATABASE [Bakery] SET AUTO_CLOSE OFF 
+GO
+
+ALTER DATABASE [Bakery] SET AUTO_SHRINK OFF 
+GO
+
+ALTER DATABASE [Bakery] SET AUTO_UPDATE_STATISTICS ON 
+GO
+
+ALTER DATABASE [Bakery] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+
+ALTER DATABASE [Bakery] SET CURSOR_DEFAULT  GLOBAL 
+GO
+
+ALTER DATABASE [Bakery] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+
+ALTER DATABASE [Bakery] SET NUMERIC_ROUNDABORT OFF 
+GO
+
+ALTER DATABASE [Bakery] SET QUOTED_IDENTIFIER OFF 
+GO
+
+ALTER DATABASE [Bakery] SET RECURSIVE_TRIGGERS OFF 
+GO
+
+ALTER DATABASE [Bakery] SET  DISABLE_BROKER 
+GO
+
+ALTER DATABASE [Bakery] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+
+ALTER DATABASE [Bakery] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+
+ALTER DATABASE [Bakery] SET TRUSTWORTHY OFF 
+GO
+
+ALTER DATABASE [Bakery] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+
+ALTER DATABASE [Bakery] SET PARAMETERIZATION SIMPLE 
+GO
+
+ALTER DATABASE [Bakery] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+
+ALTER DATABASE [Bakery] SET HONOR_BROKER_PRIORITY OFF 
+GO
+
+ALTER DATABASE [Bakery] SET RECOVERY FULL 
+GO
+
+ALTER DATABASE [Bakery] SET  MULTI_USER 
+GO
+
+ALTER DATABASE [Bakery] SET PAGE_VERIFY CHECKSUM  
+GO
+
+ALTER DATABASE [Bakery] SET DB_CHAINING OFF 
+GO
+
+ALTER DATABASE [Bakery] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+
+ALTER DATABASE [Bakery] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+
+ALTER DATABASE [Bakery] SET DELAYED_DURABILITY = DISABLED 
+GO
+
+ALTER DATABASE [Bakery] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+
+ALTER DATABASE [Bakery] SET QUERY_STORE = ON
+GO
+
+ALTER DATABASE [Bakery] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+GO
+
+ALTER DATABASE [Bakery] SET  READ_WRITE 
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Budget]    Script Date: 14.12.2026 17:03:30 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Budget](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Budget] [money] NOT NULL,
+ CONSTRAINT [PK_Budget] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[BuyRawMaterial]    Script Date: 14.12.2026 17:07:43 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[BuyRawMaterial](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[RawMaterial] [int] NULL,
+	[Quantity] [float] NULL,
+	[UnitOfMeasurement] [int] NULL,
+	[Price] [money] NULL,
+	[Sum] [money] NULL,
+	[Date] [date] NULL,
+	[Worker] [int] NULL,
+ CONSTRAINT [PK_BuyRawMaterial] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[BuyRawMaterial]  WITH CHECK ADD  CONSTRAINT [FK_BuyRawMaterial_RawMaterials] FOREIGN KEY([RawMaterial])
+REFERENCES [dbo].[RawMaterials] ([ID])
+GO
+
+ALTER TABLE [dbo].[BuyRawMaterial] CHECK CONSTRAINT [FK_BuyRawMaterial_RawMaterials]
+GO
+
+ALTER TABLE [dbo].[BuyRawMaterial]  WITH CHECK ADD  CONSTRAINT [FK_BuyRawMaterial_Workers] FOREIGN KEY([Worker])
+REFERENCES [dbo].[Workers] ([ID])
+GO
+
+ALTER TABLE [dbo].[BuyRawMaterial] CHECK CONSTRAINT [FK_BuyRawMaterial_Workers]
+GO
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Credit]    Script Date: 14.12.2026 17:08:13 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Credit](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NULL,
+	[Sum] [money] NULL,
+	[InterestRate] [float] NULL,
+	[DurationMonth] [int] NULL,
+	[Total] [money] NULL,
+	[PayPerMonth] [money] NULL,
+	[Remained] [money] NULL,
+	[Date1] [date] NULL,
+	[Date2] [date] NULL,
+	[Status] [nvarchar](50) NULL,
+ CONSTRAINT [PK_Credit] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[CreditSchedule]    Script Date: 14.12.2026 17:09:02 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[CreditSchedule](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Credit] [int] NULL,
+	[Pay] [money] NULL,
+	[MonthNumber] [int] NULL,
+	[Date1] [date] NULL,
+	[Date2] [date] NULL,
+	[Status] [nvarchar](50) NULL,
+	[Date3] [date] NULL,
+ CONSTRAINT [PK_CreditSchedule] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[CreditSchedule]  WITH CHECK ADD  CONSTRAINT [FK_CreditSchedule_Credit] FOREIGN KEY([Credit])
+REFERENCES [dbo].[Credit] ([ID])
+GO
+
+ALTER TABLE [dbo].[CreditSchedule] CHECK CONSTRAINT [FK_CreditSchedule_Credit]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Ingredients]    Script Date: 14.12.2026 17:09:26 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Ingredients](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Product] [int] NOT NULL,
+	[RawMaterial] [int] NOT NULL,
+	[Quantity] [float] NOT NULL,
+ CONSTRAINT [PK_Ingredients] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Ingredients]  WITH CHECK ADD  CONSTRAINT [FK_Ingredients_Products] FOREIGN KEY([Product])
+REFERENCES [dbo].[Products] ([ID])
+GO
+
+ALTER TABLE [dbo].[Ingredients] CHECK CONSTRAINT [FK_Ingredients_Products]
+GO
+
+ALTER TABLE [dbo].[Ingredients]  WITH CHECK ADD  CONSTRAINT [FK_Ingredients_RawMaterials] FOREIGN KEY([RawMaterial])
+REFERENCES [dbo].[RawMaterials] ([ID])
+GO
+
+ALTER TABLE [dbo].[Ingredients] CHECK CONSTRAINT [FK_Ingredients_RawMaterials]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[MakeProduct]    Script Date: 14.12.2026 17:09:54 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[MakeProduct](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Product] [int] NOT NULL,
+	[Quantity] [float] NOT NULL,
+	[Date] [date] NOT NULL,
+	[Worker] [int] NOT NULL,
+ CONSTRAINT [PK_MakeProduct] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[MakeProduct]  WITH CHECK ADD  CONSTRAINT [FK_MakeProduct_Products] FOREIGN KEY([Product])
+REFERENCES [dbo].[Products] ([ID])
+GO
+
+ALTER TABLE [dbo].[MakeProduct] CHECK CONSTRAINT [FK_MakeProduct_Products]
+GO
+
+ALTER TABLE [dbo].[MakeProduct]  WITH CHECK ADD  CONSTRAINT [FK_MakeProduct_Workers] FOREIGN KEY([Worker])
+REFERENCES [dbo].[Workers] ([ID])
+GO
+
+ALTER TABLE [dbo].[MakeProduct] CHECK CONSTRAINT [FK_MakeProduct_Workers]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Numbers]    Script Date: 14.12.2026 17:10:04 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Numbers](
+	[n] [int] NULL
+) ON [PRIMARY]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Positions]    Script Date: 14.12.2026 17:10:12 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Positions](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Position] [nvarchar](100) NOT NULL,
+ CONSTRAINT [PK_Positions] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Products]    Script Date: 14.12.2026 17:10:18 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Products](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](100) NOT NULL,
+	[UnitOfMeasurement] [int] NOT NULL,
+	[Quantity] [float] NOT NULL,
+	[Price] [money] NOT NULL,
+	[Sum] [money] NOT NULL,
+ CONSTRAINT [PK_Products] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Products]  WITH CHECK ADD  CONSTRAINT [FK_Products_UnitsOfMeasurement] FOREIGN KEY([UnitOfMeasurement])
+REFERENCES [dbo].[UnitsOfMeasurement] ([ID])
+GO
+
+ALTER TABLE [dbo].[Products] CHECK CONSTRAINT [FK_Products_UnitsOfMeasurement]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[RawMaterials]    Script Date: 14.12.2026 17:10:26 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[RawMaterials](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](100) NOT NULL,
+	[UnitOfMeasurement] [int] NOT NULL,
+	[Quantity] [float] NOT NULL,
+	[Sum] [money] NOT NULL,
+ CONSTRAINT [PK_RawMaterials] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[RawMaterials]  WITH CHECK ADD  CONSTRAINT [FK_RawMaterials_UnitsOfMeasurement] FOREIGN KEY([UnitOfMeasurement])
+REFERENCES [dbo].[UnitsOfMeasurement] ([ID])
+GO
+
+ALTER TABLE [dbo].[RawMaterials] CHECK CONSTRAINT [FK_RawMaterials_UnitsOfMeasurement]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Salary]    Script Date: 14.12.2026 17:10:35 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Salary](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Worker] [int] NULL,
+	[Salary] [money] NULL,
+	[Bonus] [money] NULL,
+	[IsBonus] [bit] NULL,
+	[Date] [date] NULL,
+ CONSTRAINT [PK_Salary] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Salary]  WITH CHECK ADD  CONSTRAINT [FK_Salary_Workers] FOREIGN KEY([Worker])
+REFERENCES [dbo].[Workers] ([ID])
+GO
+
+ALTER TABLE [dbo].[Salary] CHECK CONSTRAINT [FK_Salary_Workers]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[SellProduct]    Script Date: 14.12.2026 17:10:44 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[SellProduct](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Product] [int] NOT NULL,
+	[Quantity] [float] NOT NULL,
+	[SelfCost] [money] NULL,
+	[Price] [money] NULL,
+	[Percent] [float] NULL,
+	[Sum] [money] NULL,
+	[Date] [date] NOT NULL,
+	[Worker] [int] NOT NULL,
+ CONSTRAINT [PK_SellProduct] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[SellProduct]  WITH CHECK ADD  CONSTRAINT [FK_SellProduct_Products] FOREIGN KEY([Product])
+REFERENCES [dbo].[Products] ([ID])
+GO
+
+ALTER TABLE [dbo].[SellProduct] CHECK CONSTRAINT [FK_SellProduct_Products]
+GO
+
+ALTER TABLE [dbo].[SellProduct]  WITH CHECK ADD  CONSTRAINT [FK_SellProduct_Workers] FOREIGN KEY([Worker])
+REFERENCES [dbo].[Workers] ([ID])
+GO
+
+ALTER TABLE [dbo].[SellProduct] CHECK CONSTRAINT [FK_SellProduct_Workers]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[UnitsOfMeasurement]    Script Date: 14.12.2026 17:11:03 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[UnitsOfMeasurement](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+ CONSTRAINT [PK_UnitsOfMeasurement] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Table [dbo].[Workers]    Script Date: 14.12.2026 17:11:20 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[Workers](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[FullName] [nvarchar](100) NOT NULL,
+	[Position] [int] NOT NULL,
+	[Salary] [money] NOT NULL,
+	[Address] [nvarchar](100) NOT NULL,
+	[Phone] [nvarchar](50) NOT NULL,
+ CONSTRAINT [PK_Workers] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Workers]  WITH CHECK ADD  CONSTRAINT [FK_Workers_Positions] FOREIGN KEY([Position])
+REFERENCES [dbo].[Positions] ([ID])
+GO
+
+ALTER TABLE [dbo].[Workers] CHECK CONSTRAINT [FK_Workers_Positions]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Trigger [dbo].[Insert]    Script Date: 14.12.2026 17:12:14 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TRIGGER [dbo].[Insert]
+ON [dbo].[BuyRawMaterial]
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE 
+        @quantity FLOAT,
+        @sum FLOAT,
+        @rawID INT,
+        @unitID INT;
+
+    SELECT 
+        @quantity = Quantity,
+        @sum = Sum,
+        @rawID = RawMaterial,
+        @unitID = UnitOfMeasurement
+    FROM INSERTED;
+
+    -- Обновление склада
+    UPDATE RawMaterials
+    SET Quantity = Quantity + @quantity,
+        Sum = Sum + @sum
+    WHERE ID = @rawID AND UnitOfMeasurement = @unitID;
+
+    -- Списывание бюджета
+    UPDATE Budget
+    SET Budget = Budget - @sum
+    WHERE ID = 1;
+END
+GO
+
+ALTER TABLE [dbo].[BuyRawMaterial] ENABLE TRIGGER [Insert]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Trigger [dbo].[InsertCredit]    Script Date: 14.12.2026 17:13:07 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE TRIGGER [dbo].[InsertCredit]
+   ON  [dbo].[Credit]
+   AFTER INSERT
+AS 
+BEGIN
+	SET NOCOUNT ON;
+
+    INSERT INTO CreditSchedule (Credit, Pay, MonthNumber, Date1, Date2, Status)
+    SELECT
+        i.Id,
+        i.PayPerMonth,
+        n.n + 1,
+        DATEADD(MONTH, n.n, i.Date1),
+        DATEADD(DAY, -1, DATEADD(MONTH, n.n + 1, i.Date1)),
+        'Неоплачен'
+
+    FROM INSERTED i
+    JOIN Numbers n ON n.n < i.DurationMonth
+
+END
+GO
+
+ALTER TABLE [dbo].[Credit] ENABLE TRIGGER [InsertCredit]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Trigger [dbo].[UpdateCreditSchedule]    Script Date: 14.12.2026 17:12:54 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE TRIGGER [dbo].[UpdateCreditSchedule] ON [dbo].[CreditSchedule]
+   AFTER UPDATE
+AS 
+BEGIN
+	SET NOCOUNT ON;
+
+	DECLARE @Pay FLOAT
+
+	SELECT @Pay = Pay FROM INSERTED
+
+	UPDATE Budget
+	SET Budget = Budget - @Pay
+	WHERE ID = 1
+
+END
+GO
+
+ALTER TABLE [dbo].[CreditSchedule] ENABLE TRIGGER [UpdateCreditSchedule]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Trigger [dbo].[AfterMake]    Script Date: 14.12.2026 17:13:42 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TRIGGER [dbo].[AfterMake] 
+ON [dbo].[MakeProduct]
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @productID INT, @quantityToMake FLOAT;
+
+    SELECT 
+        @productID = Product, 
+        @quantityToMake = Quantity
+    FROM INSERTED;
+
+    DECLARE @rawID INT, @need FLOAT, @rawSum FLOAT, @rawQuantity FLOAT, @usedSum FLOAT, @totalUsedSum FLOAT;
+
+    SET @totalUsedSum = 0;
+
+    DECLARE cur CURSOR FOR
+        SELECT RawMaterial, Quantity
+        FROM Ingredients
+        WHERE Product = @productID;
+
+    OPEN cur;
+    FETCH NEXT FROM cur INTO @rawID, @need;
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        SELECT 
+            @rawQuantity = Quantity, 
+            @rawSum = Sum
+        FROM RawMaterials 
+        WHERE ID = @rawID;
+
+        -- доля стоимости, которую используем
+        SET @usedSum = @rawSum * ((@need * @quantityToMake) / NULLIF(@rawQuantity, 0));
+        SET @totalUsedSum = @totalUsedSum + @usedSum;
+
+        -- уменьшаем количество и сумму сырья
+        UPDATE RawMaterials
+        SET 
+            Quantity = Round(Quantity - @need * @quantityToMake, 4),
+            Sum = Round(Sum - @usedSum, 4)
+        WHERE ID = @rawID;
+
+        FETCH NEXT FROM cur INTO @rawID, @need;
+    END;
+
+    CLOSE cur;
+    DEALLOCATE cur;
+
+    -- увеличиваем количество и сумму готового продукта
+    UPDATE Products
+    SET 
+        Price = (Sum + Round(@totalUsedSum, 4)) / (Quantity + @quantityToMake),
+        Quantity = Quantity + @quantityToMake,
+        Sum = Sum + Round(@totalUsedSum, 4)
+    WHERE ID = @productID;
+END;
+GO
+
+ALTER TABLE [dbo].[MakeProduct] ENABLE TRIGGER [AfterMake]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Trigger [dbo].[UpdateBudget]    Script Date: 14.12.2026 17:14:43 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TRIGGER [dbo].[UpdateBudget]
+ON [dbo].[Salary]
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @total DECIMAL(12,2);
+
+    -- считаем сумму всех вставленных зарплат
+    SELECT @total = SUM(Salary) + SUM(Bonus)
+    FROM Inserted;
+
+    -- списываем бюджет
+    UPDATE Budget
+    SET Budget = Budget - @total;
+END;
+GO
+
+ALTER TABLE [dbo].[Salary] ENABLE TRIGGER [UpdateBudget]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  Trigger [dbo].[AfterSell]    Script Date: 14.12.2026 17:14:15 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TRIGGER [dbo].[AfterSell] ON [dbo].[SellProduct]
+	AFTER INSERT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	Declare @quantity FLOAT, @productID INT, @sum FLOAT, @sumAdd FLOAT;
+
+	SELECT @quantity = Quantity,
+			@productID = Product,
+			@sumAdd = Sum FROM INSERTED
+
+	SELECT @sum = Sum * (@quantity / Quantity)
+	FROM Products
+	WHERE ID = @productID
+	
+	UPDATE Products
+	SET Price = CASE
+			WHEN Quantity - @quantity = 0 THEN 0
+			ELSE (Sum - @sum) / (Quantity - @quantity)
+		END,
+		Sum = Sum - @sum,
+		Quantity = Quantity - @quantity
+	WHERE ID = @productID
+
+	UPDATE Budget
+	SET Budget = Budget + @sumAdd
+	WHERE ID = 1
+END
+GO
+
+ALTER TABLE [dbo].[SellProduct] ENABLE TRIGGER [AfterSell]
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_GetWorkerCountByID]    Script Date: 14.12.2026 17:17:39 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[SP_GetWorkerCountByID]
+	@id INT,
+	@date DATE,
+	@total_count INT OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	DECLARE @buy INT, @make INT, @sell INT
+
+	SELECT @buy = 0, @make = 0, @sell = 0
+
+	SELECT @buy = COUNT(ID)
+	FROM BuyRawMaterial
+	WHERE Worker = @id AND YEAR([Date]) = YEAR(@date) AND MONTH([Date]) = MONTH(@date)
+
+	SELECT @make = COUNT(ID)
+	FROM MakeProduct
+	WHERE Worker = @id AND YEAR([Date]) = YEAR(@date) AND MONTH([Date]) = MONTH(@date)
+
+	SELECT @sell = COUNT(ID)
+	FROM SellProduct
+	WHERE Worker = @id AND YEAR([Date]) = YEAR(@date) AND MONTH([Date]) = MONTH(@date)
+
+	SET @total_count = @buy + @make + @sell
+
+	RETURN @total_count
+
+END
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_InsertBuyRawMaterial]    Script Date: 14.12.2026 17:17:48 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[SP_InsertBuyRawMaterial]
+    @RawMaterial INT,
+    @Quantity FLOAT,
+    @UnitOfMeasurement INT,
+    @Price FLOAT,
+    @Worker INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @currentBudget FLOAT, @Sum FLOAT;
+
+    -- Проверки: все > 0
+    IF @Quantity <= 0 OR @Price <= 0
+    BEGIN
+        RAISERROR('Количество и цена должны быть больше нуля!', 16, 1);
+        RETURN;
+    END
+
+    -- Считаем сумму покупки
+    SET @Sum = @Quantity * @Price;
+
+    -- Проверяем бюджет
+    SELECT @currentBudget = Budget 
+    FROM Budget 
+    WHERE ID = 1;
+
+    IF @currentBudget < @Sum
+    BEGIN
+        RAISERROR('Недостаточно бюджета для покупки!', 16, 1);
+        RETURN;
+    END
+
+    IF @RawMaterial <= 0 OR @UnitOfMeasurement <= 0 OR @Worker <= 0
+    BEGIN
+        RAISERROR('Ошибка входных данных! (Сырьё, Единица измерения, Сотрудник)', 16, 1);
+        RETURN;
+    END
+
+    INSERT INTO BuyRawMaterial
+        (RawMaterial, Quantity, UnitOfMeasurement, Price, [Sum], Date, Worker)
+    VALUES
+        (@RawMaterial, @Quantity, @UnitOfMeasurement, @Price, @Sum, GETDATE(), @Worker);
+END
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_InsertCredit]    Script Date: 14.12.2026 17:17:57 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_InsertCredit]
+	@Name NVARCHAR(50),
+	@Sum FLOAT,
+	@InterestRate FLOAT,
+	@DurationMonth INT,
+	@Total FLOAT,
+	@PayPerMonth FLOAT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	IF @Name = NULL
+	BEGIN
+		RAISERROR('Имя не может быть пустым!', 16, 1);
+		RETURN;
+	END
+
+	IF @Sum <= 0 OR @InterestRate < 0 OR @DurationMonth <= 0
+	BEGIN
+		RAISERROR('Сумма, процентная ставка, длительность(мес.) должны быть положительными', 16, 1);
+		RETURN;
+	END
+
+	UPDATE BUDGET
+	SET Budget = Budget + @Sum
+	WHERE ID = 1
+
+	INSERT INTO Credit([Name], [Sum], InterestRate, DurationMonth, Total, PayPerMonth, Remained, Date1, Date2, Status)
+	VALUES (@Name, @Sum, @InterestRate, @DurationMonth, @Total, @PayPerMonth, @Total, GETDATE(), DATEADD(MONTH, @DurationMonth, GETDATE()), 'Неоплачен')
+
+END
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_InsertIngredient]    Script Date: 14.12.2026 17:18:05 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[SP_InsertIngredient]
+	@ProductID INT,
+	@RawID INT,
+	@Quantity FLOAT
+AS
+BEGIN
+	IF @Quantity <= 0
+	BEGIN
+		RAISERROR('Количество должно быть больше нуля!', 16, 1)
+		RETURN
+	END
+	ELSE
+	BEGIN
+		INSERT INTO Ingredients(Product, RawMaterial, Quantity)
+		VALUES (@ProductID, @RawID, @Quantity)
+	END
+END
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_InsertMakeProduct]    Script Date: 14.12.2026 17:18:13 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_InsertMakeProduct]
+	@Product INT,
+	@Quantity FLOAT,
+	@Worker INT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+    DECLARE @rawID INT, @need FLOAT, @available FLOAT, @answer REAL;
+
+	IF @Quantity <= 0
+	BEGIN
+		RAISERROR('Количество должно быть больше нуля!', 16, 1);
+		RETURN;
+	END
+
+	IF @Product <= 0 OR @Worker <= 0
+	BEGIN
+		RAISERROR('Ошибка входных данных! (Продукт, Сотрудник)', 16, 1);
+		RETURN;
+	END
+
+    -- По умолчанию флаг разрешает производство
+    SET @answer = 0;
+
+    -- Проверка каждого ингредиента
+    DECLARE cur CURSOR FOR
+        SELECT RawMaterial, Quantity
+        FROM Ingredients
+        WHERE Product = @product;
+
+    -- rawID из RawMaterial
+    -- need из Quantity
+    -- из Ingredients
+    -- для заданного product
+
+    OPEN cur;
+    FETCH NEXT FROM cur INTO @rawID, @need;
+    
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        SELECT @available = Quantity FROM RawMaterials WHERE ID = @rawID;
+
+        -- Если сырья меньше, чем нужно, устанавливаем ответ = 1 (недостаточно)
+        IF @available < @need * @Quantity
+        BEGIN
+            SET @answer = 1;
+            BREAK;
+        END
+
+        FETCH NEXT FROM cur INTO @rawID, @need;
+    END
+
+    CLOSE cur;
+    DEALLOCATE cur;
+
+    IF @answer = 1
+    BEGIN
+        RAISERROR('Недостаточно сырья!', 16, 1);
+		RETURN;
+	END
+    ELSE
+    BEGIN
+    	INSERT INTO MakeProduct([Product], Quantity, [Date], Worker)
+	    VALUES (@Product, @Quantity, GETDATE(), @Worker)
+    END
+END
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_InsertSellProduct]    Script Date: 14.12.2026 17:18:20 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_InsertSellProduct]
+	@Product INT,
+	@Quantity FLOAT,
+	@Percent FLOAT,
+	@Worker INT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	IF @Product <= 0 OR @Worker <= 0
+	BEGIN
+		RAISERROR('Ошибка входных данных! (Продукт, Сотрудник)', 16, 1);
+		RETURN;
+	END
+
+	IF @Quantity <= 0 OR @Percent <= 0
+	BEGIN
+		RAISERROR('Количество, процент должны быть положительными', 16, 1);
+		RETURN;
+	END
+
+	DECLARE @quantityFromStorage FLOAT, @Sum FLOAT, @SelfCost MONEY, @Price MONEY;
+
+	SELECT @quantityFromStorage = Quantity, @SelfCost = Price
+	FROM Products
+	WHERE ID = @product;
+
+	SET @Price = @SelfCost * (1 + @Percent / 100)
+
+	SET @Sum = @Quantity * @Price;
+
+	IF @Quantity <= @quantityFromStorage
+		INSERT INTO SellProduct(Product, Quantity, SelfCost, Price, [Percent], [Sum], [Date], Worker)
+		VALUES (@Product, @Quantity, @SelfCost, @Price, @Percent, @Sum, Getdate(), @Worker)
+	ELSE
+		RAISERROR('Недостаточно продукции!', 16, 1);
+		RETURN;
+
+END
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_PaySalary]    Script Date: 14.12.2026 17:18:29 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_PaySalary]
+    @data NVARCHAR(MAX),
+    @date DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @Workers WorkerBonus;
+
+    INSERT INTO @Workers (ID, IsBonus)
+    SELECT 
+        CAST(PARSENAME(value, 2) AS INT), -- ID
+        CAST(PARSENAME(value, 1) AS INT)  -- Bonus
+    FROM STRING_SPLIT(@data, ',');
+
+    -- ПРОВЕРКА НА ДУБЛЬ В МЕСЯЦЕ
+    IF EXISTS (
+        SELECT 1
+        FROM Salary s
+        JOIN @Workers w ON s.Worker = w.ID
+        WHERE YEAR(s.[Date]) = YEAR(@date)
+          AND MONTH(s.[Date]) = MONTH(@date)
+    )
+    BEGIN
+        RAISERROR('Зарплата в этом месяце уже выдана!', 16, 1);
+        RETURN;
+    END
+
+    DECLARE @id INT, @isBonus INT, @total_count INT
+
+    DECLARE cur CURSOR FOR
+    SELECT ID, IsBonus FROM @Workers;
+
+    OPEN cur;
+    FETCH NEXT FROM cur INTO @id, @isBonus;
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        IF @isBonus = 1
+            BEGIN
+                EXEC SP_GetWorkerCountByID
+                @id = @id,
+                @date = @date,
+                @total_count = @total_count OUTPUT
+
+                UPDATE @Workers
+                SET [Count] = @total_count, Bonus = @total_count * 500
+                WHERE ID = @id
+            END
+        ELSE
+            BEGIN
+                UPDATE @Workers
+                SET [Count] = 0, Bonus = 0
+                WHERE ID = @id
+            END
+
+        FETCH NEXT FROM cur INTO @id, @isBonus;
+    END
+
+    CLOSE cur;
+    DEALLOCATE cur;
+
+    -- сумма
+    DECLARE @total_bonus INT, @total DECIMAL(12,2);
+
+    SET @total_bonus = (SELECT SUM([Count]) FROM @Workers)
+
+    SELECT @total = SUM(w.Salary + t.Bonus)
+    FROM Workers w
+    JOIN @Workers t ON w.ID = t.ID;
+
+    SET @total = @total + @total_bonus * 500
+
+    -- бюджет
+    DECLARE @budget DECIMAL(12,2);
+
+    SELECT @budget = Budget
+    FROM Budget;
+
+    IF @budget < @total
+    BEGIN
+        RAISERROR('Недостаточно бюджета!', 16, 1);
+        RETURN;
+    END
+
+    -- вставка
+    INSERT INTO Salary (Worker, Salary, Bonus, IsBonus,[Date])
+    SELECT w.ID, w.Salary, t.Bonus, t.IsBonus, @date
+    FROM Workers w
+    JOIN @Workers t ON w.ID = t.ID;
+
+END;
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_UpdateCreditSchedule]    Script Date: 14.12.2026 17:18:40 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[SP_UpdateCreditSchedule]
+	@CreditScheduleID INT
+
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	-- проверка ввода ID
+	IF @CreditScheduleID <= 0
+	BEGIN
+		RAISERROR('Ошибка выбора ID!', 16, 1);
+		RETURN;
+	END
+
+	DECLARE @Budget FLOAT, @CreditID INT, @Pay FLOAT, @Remained FLOAT
+
+	-- получение бюджета
+	SELECT @Budget = Budget
+	FROM Budget
+	WHERE ID = 1
+
+	-- получение ID кредита, оплаты в месяц
+	SELECT @CreditID = Credit, @Pay = Pay
+	FROM CreditSchedule
+	WHERE ID = @CreditScheduleID
+
+	-- проверка бюджета
+	IF @Budget < @Pay
+	BEGIN
+		RAISERROR('Недостаточно бюджета!', 16, 1);
+		RETURN;
+	END
+
+	-- смена статуса на "оплачен" в графике
+	UPDATE CreditSchedule
+	SET [Status] = 'Оплачен',
+		Date3 = GETDATE()
+	WHERE ID = @CreditScheduleID
+
+	-- обновление остатка
+	UPDATE Credit
+	SET Remained = Remained - @Pay
+	WHERE ID = @CreditID
+
+	-- получение остатка
+	SELECT @Remained = Remained
+	FROM Credit
+	WHERE ID = @CreditID
+
+	-- смена статуса на "оплачен" в кредите при нулевом остатке
+	IF @Remained <= 0.001
+	BEGIN
+		UPDATE Credit
+		SET Remained = 0,
+			[Status] = 'Оплачен'
+		WHERE ID = @CreditID
+	END
+
+END
+GO
+
+
+
+USE [Bakery]
+GO
+
+/****** Object:  StoredProcedure [dbo].[SP_UpdateIngredient]    Script Date: 14.12.2026 17:18:48 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[SP_UpdateIngredient]
+	@ID INT,
+	@Quantity FLOAT
+AS
+BEGIN
+	IF @Quantity <= 0
+	BEGIN
+		RAISERROR('Количество должно быть больше нуля!', 16, 1)
+		RETURN
+	END
+	ELSE
+	BEGIN
+		UPDATE Ingredients SET Quantity = @Quantity WHERE ID = @ID
+	END
+END
+GO
